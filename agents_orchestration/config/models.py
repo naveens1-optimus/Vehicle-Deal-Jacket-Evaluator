@@ -1,0 +1,25 @@
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class CosmosSettings:
+    endpoint: str
+    key: str
+    database: str
+    container: str
+
+@dataclass(frozen=True)
+class MCPServerConnectionSettings:
+    mcp_server_url: str
+    mcp_server_api_key: str = None
+
+@dataclass(frozen=True)
+class AzureOpenAISettings:
+    api_key: str
+    endpoint: str
+    deployment: str
+
+@dataclass(frozen=True)
+class OrchestrationSettings:
+    mcp_server_connection_settings: MCPServerConnectionSettings
+    cosmos_settings: CosmosSettings
+    azure_openai_settings: AzureOpenAISettings

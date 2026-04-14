@@ -1,0 +1,17 @@
+MCP_SERVER_ENV_NAMES = {
+    "url": "MCP_SERVER_URL",
+    "api_key": "MCP_SERVER_API_KEY",
+}
+
+COSMOS_ENV_NAMES = {
+    "endpoint": "COSMOS_ENDPOINT",
+    "key": "COSMOS_KEY",
+    "database": "COSMOS_DATABASE",
+    "container": "COSMOS_CONTAINER",
+}
+
+AZURE_OPENAI_ENV_NAMES = {
+    "api_key": "AZURE_OPENAI_API_KEY",
+    "endpoint": "AZURE_OPENAI_ENDPOINT",
+    "deployment": "AZURE_OPENAI_DEPLOYMENT",
+}
