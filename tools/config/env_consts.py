@@ -1,0 +1,3 @@
+FUNCTION_APP_ENV_NAMES = {
+    "health_route": "FUNCTION_APP_HEALTH_ROUTE",
+}

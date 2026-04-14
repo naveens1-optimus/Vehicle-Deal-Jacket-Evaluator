@@ -1,0 +1,4 @@
+FUNCTION_APP_ENV_NAMES = {
+	"base_url": "FUNCTION_APP_BASE_URL",
+	"code": "FUNCTION_APP_CODE",
+}
