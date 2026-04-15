@@ -54,8 +54,9 @@ Return the output strictly in the following JSON format:
 }
 
 Rules:
-- Return ONLY valid JSON (no markdown, no explanations, no extra text).
-- Start with { and end with }.
+- Return ONLY valid JSON (no markdown, no markdown code blocks, no triple backticks, no explanations, no extra text).
+- Do NOT wrap the JSON in ``` or ''' or any code block markers.
+- Output must start with { and end with } with nothing before or after.
 - Do NOT add any fields outside the defined schema.
 - Do NOT modify or re-interpret the type or pages values — pass them through exactly as received.
 - Each entry in the output must correspond 1-to-1 with the tool response.

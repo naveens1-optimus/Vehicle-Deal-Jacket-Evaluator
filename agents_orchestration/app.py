@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from DI.container import register_services
 from controllers.greet_controller import  greet_router
 from controllers.document_processing_controller import document_processing_router
@@ -6,6 +7,14 @@ from config.settings import settings
 
 app = FastAPI(title="agents-orchestration")
 
+# Add CORS middleware allowing all origins
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 _ = settings
 register_services()

@@ -1,3 +1,5 @@
+import os
+
 from config.settings import settings
 from fastmcp import FastMCP
 from fastmcp.server.http import create_streamable_http_app
@@ -37,4 +39,5 @@ app = create_streamable_http_app(
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8050)
+    port = int(os.getenv("MCP_SERVER_PORT", "8050"))
+    uvicorn.run(app, host="0.0.0.0", port=port)

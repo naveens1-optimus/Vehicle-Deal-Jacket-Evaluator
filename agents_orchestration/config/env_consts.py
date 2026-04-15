@@ -15,3 +15,7 @@ AZURE_OPENAI_ENV_NAMES = {
     "endpoint": "AZURE_OPENAI_ENDPOINT",
     "deployment": "AZURE_OPENAI_DEPLOYMENT",
 }
+
+EXTRACTION_ENV_NAMES = {
+    "batch_size": "EXTRACTION_BATCH_SIZE",
+}

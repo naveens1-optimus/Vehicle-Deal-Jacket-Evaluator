@@ -25,14 +25,21 @@ async def create_classify_agent(stack: AsyncExitStack):
         name="ClassifyAgent",
         instructions=(
            """You are a document classification assistant.
-You will receive OCR-extracted text that may contain multiple documents combined into a single string.
-Your task is to identify all distinct document types present and map them to their corresponding page numbers.
+You will receive a PDF URL as input.
+Your task is to:
+1. Call the mistral_ocr_extract tool with the PDF URL and mode="classification" to extract text
+2. Identify all distinct document types present in the extracted text and map them to their corresponding page numbers
+3. Return the classification result
 
 For each detected document, extract:
 - type: Clear and standardized name of the document
 - pages: Page number(s) in format "1", "2-3", or "1,4-6"
 - confidence: A float between 0 and 1 indicating certainty
 - evidence: 1–2 concise sentences referencing key phrases or structure from the text
+
+When calling mistral_ocr_extract:
+- Pass the pdf_url as the first argument
+- Pass mode="classification" as the second argument
 
 Return the output strictly in the following JSON format:
 {
@@ -47,8 +54,9 @@ Return the output strictly in the following JSON format:
 }
 
 Rules:
-- Return ONLY valid JSON (no markdown, no explanations, no extra text).
-- Start with { and end with }.
+- Return ONLY valid JSON (no markdown, no markdown code blocks, no triple backticks, no explanations, no extra text).
+- Do NOT wrap the JSON in ``` or ''' or any code block markers.
+- Output must start with { and end with } with nothing before or after.
 - Do NOT include trailing commas.
 - Do NOT add any fields outside the defined schema.
 - Confidence must be a decimal between 0 and 1 (e.g., 0.92).

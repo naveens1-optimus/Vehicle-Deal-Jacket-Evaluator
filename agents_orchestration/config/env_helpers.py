@@ -10,3 +10,16 @@ def get_required_env(var_name: str) -> str:
     if value is None or not value.strip():
         raise ValueError(f"Missing required environment variable: {var_name}")
     return value
+
+def get_positive_int_env(var_name: str, default: int) -> int:
+    value = os.getenv(var_name)
+    if value is None or not value.strip():
+        return default
+
+    try:
+        parsed = int(value)
+        if parsed <= 0:
+            raise ValueError
+        return parsed
+    except ValueError:
+        return default

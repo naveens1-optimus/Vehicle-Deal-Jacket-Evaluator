@@ -19,7 +19,12 @@ class AzureOpenAISettings:
     deployment: str
 
 @dataclass(frozen=True)
+class ExtractionSettings:
+    batch_size: int
+
+@dataclass(frozen=True)
 class OrchestrationSettings:
     mcp_server_connection_settings: MCPServerConnectionSettings
     cosmos_settings: CosmosSettings
     azure_openai_settings: AzureOpenAISettings
+    extraction_settings: ExtractionSettings
