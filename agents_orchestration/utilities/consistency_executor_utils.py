@@ -1,0 +1,84 @@
+import asyncio
+import json
+import logging
+
+from models.consistency_result import ConsistencyAgentResult, DocumentConsistencyFlags
+from models.workflow_state import WorkflowState
+from utilities.agent_response_parser import parse_agent_json_response
+
+
+def extract_consistency_inputs(state: WorkflowState):
+    extraction_result = state.extraction_result
+    if not extraction_result or not extraction_result.extracted_documents:
+        raise ValueError("Consistency executor requires extraction_result")
+
+    docs = extraction_result.extracted_documents
+    recap = next((d for d in docs if "deal recap" in d.type.lower()), None)
+    if recap is None:
+        raise ValueError("Deal Recap document is required as source of truth")
+
+    source_of_truth = recap.extracted_data or {}
+    documents = [
+        {
+            "type": d.type,
+            "pages": d.pages,
+            "split_document_url": d.split_document_url,
+            "extracted_data": d.extracted_data,
+        }
+        for d in docs
+    ]
+    return source_of_truth, documents
+
+
+async def run_consistency_per_document(
+    *,
+    agent,
+    source_of_truth: dict,
+    documents: list[dict],
+    check_domain: str,
+    workflow_id: str,
+    logger: logging.Logger,
+) -> ConsistencyAgentResult:
+    semaphore = asyncio.Semaphore(3)
+
+    async def _run_single(document: dict) -> DocumentConsistencyFlags:
+        async with semaphore:
+            payload = json.dumps({"source_of_truth": source_of_truth, "document": document})
+            logger.debug(
+                "%s single-doc check start | workflow_id=%s type=%s pages=%s",
+                check_domain,
+                workflow_id,
+                document.get("type"),
+                document.get("pages"),
+            )
+            result = await agent.run(payload)
+            raw = result.text if hasattr(result, "text") else str(result)
+            parsed = parse_agent_json_response(raw)
+            if not isinstance(parsed, dict):
+                raise RuntimeError(f"{check_domain} agent returned non-object JSON")
+
+            parsed_domain = parsed.get("check_domain") or check_domain
+            single_doc = parsed.get("document")
+
+            if single_doc is None:
+                docs_list = parsed.get("documents")
+                if isinstance(docs_list, list) and docs_list:
+                    single_doc = docs_list[0]
+
+            if single_doc is None:
+                raise RuntimeError(f"{check_domain} agent returned no document result")
+
+            doc_flags = DocumentConsistencyFlags(**single_doc)
+            if parsed_domain != check_domain:
+                logger.warning(
+                    "%s domain mismatch | workflow_id=%s expected=%s got=%s",
+                    check_domain,
+                    workflow_id,
+                    check_domain,
+                    parsed_domain,
+                )
+            return doc_flags
+
+    tasks = [_run_single(document) for document in documents]
+    doc_flags = await asyncio.gather(*tasks)
+    return ConsistencyAgentResult(check_domain=check_domain, documents=doc_flags)
