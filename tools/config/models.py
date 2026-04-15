@@ -1,11 +1,31 @@
+# Mistral OCR settings
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class MistralOCRSettings:
+    model: str
+    max_pages: int
+    max_mb: float
+    timeout_seconds: int
+    endpoint: str
+    api_key: str
+
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class HealthEndpointSettings:
     route: str
+    
+@dataclass(frozen=True)
+class AzureBlobStorageSettings:
+    connection_string: str
+    split_document_container_name: str
+    deal_jacket_container_name: str
 
 
 @dataclass(frozen=True)
 class FunctionAppSettings:
     health_endpoint_settings: HealthEndpointSettings
+    azure_blob_storage_settings: AzureBlobStorageSettings
+    mistral_ocr: 'MistralOCRSettings'

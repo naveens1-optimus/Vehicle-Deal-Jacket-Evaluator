@@ -1,4 +1,5 @@
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+import json
 
 import httpx
 
@@ -29,7 +30,8 @@ def _read_sse_events(response: httpx.Response) -> list[str]:
 def call_function_app_endpoint(
     path_name: str,
     method: str = "GET",
-    timeout: int = 5,
+    timeout: int = 10,
+    body_json: dict = None,
 ) -> dict:
     base_url = settings.tools_connection_settings.function_app_base_url
     function_code = settings.tools_connection_settings.function_app_code
@@ -59,7 +61,10 @@ def call_function_app_endpoint(
     headers = {"Accept": "text/event-stream, application/json, text/plain"}
     try:
         with httpx.Client(timeout=timeout) as client:
-            with client.stream(method=method, url=url, headers=headers) as response:
+            request_args = {}
+            if body_json is not None:
+                request_args["json"] = body_json
+            with client.stream(method=method, url=url, headers=headers, **request_args) as response:
                 content_type = response.headers.get("content-type", "").lower()
 
                 if "text/event-stream" in content_type:
@@ -73,6 +78,21 @@ def call_function_app_endpoint(
                     }
 
                 body = response.read().decode("utf-8", errors="replace")
+
+                if "application/json" in content_type:
+                    try:
+                        payload = json.loads(body)
+                    except json.JSONDecodeError:
+                        payload = None
+                    if payload is not None:
+                        return {
+                            "ok": 200 <= response.status_code < 300,
+                            "status_code": response.status_code,
+                            "upstream": url,
+                            "response_type": "json",
+                            "json": payload,
+                        }
+
                 return {
                     "ok": 200 <= response.status_code < 300,
                     "status_code": response.status_code,

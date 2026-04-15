@@ -5,9 +5,9 @@ from contextlib import AsyncExitStack
 from workflows.greet_workflow import setup_greet_workflow
 from utilities.sse_utils import sse_event_generator
 
-router = APIRouter()
+greet_router = APIRouter()
 
-@router.post("/greet/stream", response_class=StreamingResponse)
+@greet_router.post("/greet/stream", response_class=StreamingResponse)
 async def greet_stream(request: Request):
     data = await request.json()
     user_query = data.get("query", "Hello!")

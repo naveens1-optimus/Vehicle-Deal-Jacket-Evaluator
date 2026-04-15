@@ -1,12 +1,81 @@
 import azure.functions as func
-
+from fastapi import HTTPException
 from config.settings import settings
+from di.container import register_services
+from di.container import container
+from services.interfaces.mistral_ocr_service import IMistralOCRService
+from services.interfaces.blob_service import IBlobService
+from utilities.pdf_split_utils import split_and_upload_pdf
+import json
+import logging
+import traceback
+
+log = logging.getLogger("kaizen.function_app")
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.FUNCTION)
-
 _ = settings
-
+register_services()
 
 @app.route(route=settings.health_endpoint_settings.route)
 def health(req: func.HttpRequest) -> func.HttpResponse:
     return func.HttpResponse("ok", status_code=200)
+
+@app.route(route="pdf/split", methods=["POST"])
+async def split_pdf(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        data = req.get_json()
+        pdf_url = data.get("pdf_url")
+        documents = data.get("documents", [])
+        session_id = data.get("session_id")
+        log.info(
+            "pdf/split request received | has_pdf_url=%s session_id=%s documents_count=%s",
+            bool(pdf_url),
+            session_id,
+            len(documents) if isinstance(documents, list) else "invalid-type",
+        )
+        if not pdf_url or not documents:
+            log.warning("pdf/split invalid request payload | payload=%s", data)
+            return func.HttpResponse(
+                body=json.dumps({"error": "Missing pdf_url or documents"}),
+                status_code=400,
+                mimetype="application/json"
+            )
+        blob_service: IBlobService = container[IBlobService]
+        split_container = settings.azure_blob_storage_settings.split_document_container_name
+        result = await split_and_upload_pdf(pdf_url, documents, blob_service, split_container, session_id=session_id)
+        log.info("pdf/split completed | output_documents=%d", len(result))
+        return func.HttpResponse(
+            body=json.dumps({"documents": result, "status": "ok"}),
+            status_code=200,
+            mimetype="application/json"
+        )
+    except Exception as e:
+        log.error("pdf/split failed | error=%s", e)
+        log.error("pdf/split traceback:\n%s", traceback.format_exc())
+        return func.HttpResponse(
+            body=json.dumps({"error": str(e)}),
+            status_code=500,
+            mimetype="application/json"
+        )
+
+
+@app.route(route="ocr/extract", methods=["POST"])
+async def extract_ocr(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        data = req.get_json()
+        url = data.get("url")
+        mode = data.get("mode", "classification")
+        ocr_service: IMistralOCRService = container[IMistralOCRService]
+        result = await ocr_service.extract(url, mode=mode)
+        response = {"result": result, "status": "ok"}
+        return func.HttpResponse(
+            body=json.dumps(response),
+            status_code=200,
+            mimetype="application/json"
+        )
+    except Exception as e:
+        return func.HttpResponse(
+            body=json.dumps({"error": str(e)}),
+            status_code=500,
+            mimetype="application/json"
+        )

@@ -1,10 +1,18 @@
 from fastapi import FastAPI
-from controllers.greet_controller import router as greet_router
+from DI.container import register_services
+from controllers.greet_controller import  greet_router
+from controllers.document_processing_controller import document_processing_router
+from config.settings import settings
 
 app = FastAPI(title="agents-orchestration")
 
+
+_ = settings
+register_services()
+
 # Register the greet SSE route
 app.include_router(greet_router)
+app.include_router(document_processing_router)
 
 @app.get("/health")
 def health() -> dict[str, str]:

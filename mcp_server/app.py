@@ -4,6 +4,8 @@ from fastmcp.server.http import create_streamable_http_app
 from tools.health import health
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
+from tools.mistral_ocr import mistral_ocr_extract
+from tools.pdf_split import pdf_split
 
 
 
@@ -16,6 +18,8 @@ mcp = FastMCP("kaizen-mcp-server")
 _ = settings
 
 mcp.tool()(health)
+mcp.tool()(mistral_ocr_extract)
+mcp.tool()(pdf_split)
 
 app = create_streamable_http_app(
     server=mcp,
@@ -33,4 +37,4 @@ app = create_streamable_http_app(
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8050)
