@@ -1,4 +1,6 @@
 from typing import Type, Any, Dict
+from services.interfaces.ai_search_service import IAISearchService
+from services.impl.ai_search_service import AISearchService
 from services.interfaces.blob_service import IBlobService
 from services.impl.blob_service import BlobService
 from services.interfaces.mistral_ocr_service import IMistralOCRService
@@ -30,6 +32,8 @@ def register_services():
     container.register(IBlobService, blob_service)
     mistral_ocr_service = MistralOCRService(blob_service)
     container.register(IMistralOCRService, mistral_ocr_service)
+    ai_search_service = AISearchService()
+    container.register(IAISearchService, ai_search_service)
 
 
 

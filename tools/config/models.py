@@ -10,8 +10,12 @@ class MistralOCRSettings:
     endpoint: str
     api_key: str
 
-from dataclasses import dataclass
 
+@dataclass(frozen=True)
+class AzureAISearchSettings:
+    endpoint: str
+    index_name: str
+    api_key: str
 
 @dataclass(frozen=True)
 class HealthEndpointSettings:
@@ -29,3 +33,4 @@ class FunctionAppSettings:
     health_endpoint_settings: HealthEndpointSettings
     azure_blob_storage_settings: AzureBlobStorageSettings
     mistral_ocr: 'MistralOCRSettings'
+    azure_ai_search_settings: 'AzureAISearchSettings'

@@ -1,7 +1,7 @@
 
-from config.env_consts import FUNCTION_APP_ENV_NAMES, BLOB_STORAGE_ENV_NAMES, MISTRAL_OCR_ENV_NAMES
+from config.env_consts import AZURE_AI_SEARCH_ENV_NAMES, FUNCTION_APP_ENV_NAMES, BLOB_STORAGE_ENV_NAMES, MISTRAL_OCR_ENV_NAMES
 from config.env_helpers import get_env,get_required_env
-from config.models import FunctionAppSettings, HealthEndpointSettings, AzureBlobStorageSettings, MistralOCRSettings
+from config.models import FunctionAppSettings, HealthEndpointSettings, AzureBlobStorageSettings, MistralOCRSettings, AzureAISearchSettings
 
 
 def load_settings() -> FunctionAppSettings:
@@ -21,7 +21,12 @@ def load_settings() -> FunctionAppSettings:
 			timeout_seconds=int(get_env(MISTRAL_OCR_ENV_NAMES["timeout_seconds"], 60)),
 			endpoint=get_required_env(MISTRAL_OCR_ENV_NAMES["endpoint"]),
 			api_key=get_required_env(MISTRAL_OCR_ENV_NAMES["api_key"]),
-		)
+		),
+		azure_ai_search_settings=AzureAISearchSettings(
+			endpoint=get_required_env(AZURE_AI_SEARCH_ENV_NAMES["endpoint"]),
+			index_name=get_required_env(AZURE_AI_SEARCH_ENV_NAMES["index_name"]),
+			api_key=get_required_env(AZURE_AI_SEARCH_ENV_NAMES["api_key"]),
+		),
 	)
 
 

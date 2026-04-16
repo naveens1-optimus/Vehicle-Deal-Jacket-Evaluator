@@ -3,6 +3,7 @@ from fastapi import HTTPException
 from config.settings import settings
 from di.container import register_services
 from di.container import container
+from services.interfaces.ai_search_service import IAISearchService
 from services.interfaces.mistral_ocr_service import IMistralOCRService
 from services.interfaces.blob_service import IBlobService
 from utilities.pdf_split_utils import split_and_upload_pdf
@@ -78,4 +79,40 @@ async def extract_ocr(req: func.HttpRequest) -> func.HttpResponse:
             body=json.dumps({"error": str(e)}),
             status_code=500,
             mimetype="application/json"
+        )
+
+
+@app.route(route="rules/raw", methods=["POST"])
+async def get_raw_rules(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        data = req.get_json()
+        query = (data.get("query") or "").strip()
+        province = (data.get("province") or "").strip()
+        rule_type = (data.get("rule_type") or "").strip()
+
+        if not query or not province or not rule_type:
+            return func.HttpResponse(
+                body=json.dumps({"error": "Missing query, province or rule_type"}),
+                status_code=400,
+                mimetype="application/json",
+            )
+
+        ai_search_service: IAISearchService = container[IAISearchService]
+        result_payload = await ai_search_service.search(
+            query=query,
+            province=province,
+            rule_type=rule_type,
+            top=5,
+        )
+        return func.HttpResponse(
+            body=result_payload,
+            status_code=200,
+            mimetype="text/plain",
+        )
+    except Exception as e:
+        log.error("rules/raw failed | error=%s", e)
+        return func.HttpResponse(
+            body=json.dumps({"error": str(e)}),
+            status_code=500,
+            mimetype="application/json",
         )

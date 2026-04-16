@@ -15,3 +15,9 @@ MISTRAL_OCR_ENV_NAMES = {
 	"endpoint": "MISTRAL_OCR_ENDPOINT",
 	"api_key": "MISTRAL_OCR_API_KEY",
 }
+
+AZURE_AI_SEARCH_ENV_NAMES = {
+    "endpoint": "AZURE_AI_SEARCH_ENDPOINT",
+    "index_name": "AZURE_AI_SEARCH_INDEX_NAME",
+    "api_key": "AZURE_AI_SEARCH_API_KEY",
+}

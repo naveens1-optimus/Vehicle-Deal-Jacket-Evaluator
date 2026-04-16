@@ -6,6 +6,7 @@ from fastmcp.server.http import create_streamable_http_app
 from tools.health import health
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
+from tools.get_raw_rules import get_raw_rules
 from tools.mistral_ocr import mistral_ocr_extract
 from tools.pdf_split import pdf_split
 
@@ -22,6 +23,7 @@ _ = settings
 mcp.tool()(health)
 mcp.tool()(mistral_ocr_extract)
 mcp.tool()(pdf_split)
+mcp.tool()(get_raw_rules)
 
 app = create_streamable_http_app(
     server=mcp,
