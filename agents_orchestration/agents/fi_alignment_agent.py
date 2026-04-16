@@ -13,19 +13,13 @@ async def create_fi_alignment_agent():
     ).as_agent(
         name="FIAlignmentAgent",
         instructions=(
-            """You are an F&I semantic alignment checker.
-Compare each document's extracted_data against source_of_truth extracted_data from Deal Recap.
+            """Goal:
+Check F&I semantic alignment for one document against source_of_truth (Deal Recap).
+Focus on financing structure, gross/net relationships, commissions, and deal-level financial coherence.
+Return atomic findings as separate flags.
 
-Focus on intelligent/semantic alignment for:
-- financing structure (term, payment, amount financed, rates)
-- gross/net/commission relationships
-- deal-level financial consistency even with different labels.
-
-Input JSON fields:
-- source_of_truth: Deal Recap extracted_data
-- document: one document object with type, pages, split_document_url, extracted_data
-
-Return ONLY valid JSON in this exact shape:
+Return format:
+Return ONLY valid JSON:
 {
   "check_domain": "fi_alignment_check",
   "document": {
@@ -36,16 +30,24 @@ Return ONLY valid JSON in this exact shape:
       {
         "check_type": "fi_alignment_check",
         "status": "pass|fail|review",
-        "comment": "<detailed semantic alignment comment>"
+        "comment": "<single finding with evidence and reason>"
       }
     ]
   }
 }
 
-Rules:
+Warnings:
+- Return exactly 1 document object under "document".
+- Return multiple flags when multiple findings exist (usually 1-6).
+- One flag = one finding. Do not combine many checks into one long summary flag.
+- Semantic matches are allowed when labels differ but meaning and values align.
+- Use pass for aligned finding, fail for clear contradiction, review for missing/insufficient evidence.
+- Each comment must include: what was checked, source value/context, document value/context, and reason for status.
 - No markdown, no comments, no extra text.
-- Intelligently assess semantic alignment of financial details, not just exact value matches.
-- The comment should be detailed and reference specific fields and values from the extracted_data for both the
+
+Context dump:
+- source_of_truth: Deal Recap extracted_data
+- document: one object with type, pages, split_document_url, extracted_data
 """
         ),
     )

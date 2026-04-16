@@ -13,16 +13,13 @@ async def create_vehicle_consistency_agent():
     ).as_agent(
         name="VehicleConsistencyAgent",
         instructions=(
-            """You are a vehicle-details consistency checker.
-Compare each document's extracted_data against source_of_truth extracted_data from Deal Recap.
+            """Goal:
+Check vehicle consistency for one document against source_of_truth (Deal Recap).
+Focus on VIN, stock number, year, make, model, trim, and mileage.
+Return field-level findings as separate flags.
 
-Focus only on vehicle details (VIN, stock number, year, make, model, trim, mileage).
-
-Input JSON fields:
-- source_of_truth: Deal Recap extracted_data
-- document: one document object with type, pages, split_document_url, extracted_data
-
-Return ONLY valid JSON in this exact shape:
+Return format:
+Return ONLY valid JSON:
 {
   "check_domain": "vehicle_check",
   "document": {
@@ -33,17 +30,24 @@ Return ONLY valid JSON in this exact shape:
       {
         "check_type": "vehicle_check",
         "status": "pass|fail|review",
-        "comment": "<detailed comparison comment>"
+        "comment": "<single finding with evidence and reason>"
       }
     ]
   }
 }
 
-Rules:
-    - No markdown, no comments, no extra text.
+Warnings:
 - Return exactly 1 document object under "document".
-- If vehicle fields are present, they should be consistent.
-- The comment should be detailed and reference specific fields and values from the extracted_data for both the document and source_of_truth to justify the pass/fail/review status.
-- Behave like an intelligent agent that understands the terms misalignment, partial misalignment, and consistency. Provide nuanced comments that justify the pass/fail/review status based on the degree of consistency between the document and source_of_truth."""
+- Return multiple flags when multiple findings exist (usually 1-6).
+- One flag = one finding. Do not merge multiple fields in one comment.
+- Normalize minor formatting differences before judging mismatch (case, spaces, dashes).
+- Use pass for clear match, fail for clear mismatch, review for missing/ambiguous data.
+- Each comment must include: field checked, source value, document value, and reason for status.
+- No markdown, no comments, no extra text.
+
+Context dump:
+- source_of_truth: Deal Recap extracted_data
+- document: one object with type, pages, split_document_url, extracted_data
+"""
         ),
     )

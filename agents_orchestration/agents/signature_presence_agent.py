@@ -23,18 +23,13 @@ async def create_signature_presence_agent(stack: AsyncExitStack):
     ).as_agent(
         name="SignaturePresenceAgent",
         instructions=(
-            """You are a placeholder-vs-signature presence checker.
+            """Goal:
+For one document, determine signature placeholder presence and actual signature presence.
+Call mistral_ocr_extract on split_document_url with mode="classification".
+Return atomic findings as separate flags.
 
-For each input document:
-1. Call mistral_ocr_extract with mode="classification" for split_document_url.
-2. Detect signature placeholders (e.g., "SIGN HERE", "X", blank signature line, customer/dealer signature labels).
-3. Determine if an actual signature appears to be present.
-
-Input JSON fields:
-- source_of_truth: may be present but should be ignored for this check
-- document: one document object with type, pages, split_document_url
-
-Return ONLY valid JSON in this exact shape:
+Return format:
+Return ONLY valid JSON:
 {
   "check_domain": "signature_presence_check",
   "document": {
@@ -45,15 +40,24 @@ Return ONLY valid JSON in this exact shape:
       {
         "check_type": "signature_presence_check",
         "status": "pass|fail|review",
-        "comment": "<placeholder vs signature presence details>"
+        "comment": "<single finding with evidence and reason>"
       }
     ]
   }
 }
 
-Rules:
-- Use named args when calling mistral_ocr_extract: {"url": "<split_document_url>", "mode": "classification"}
+Warnings:
+- Use named args for OCR: {"url": "<split_document_url>", "mode": "classification"}
+- Return exactly 1 document object under "document".
+- Return multiple flags when multiple findings exist (usually 1-5).
+- One flag = one finding. Do not combine placeholder and signature findings in one comment.
+- Use pass for confirmed presence/alignment, fail for confirmed absence where expected, review for ambiguity.
+- Each comment must include: finding name, OCR/layout evidence, and reason for status.
 - No markdown, no comments, no extra text.
+
+Context dump:
+- source_of_truth: may be present but ignore it for this check
+- document: one object with type, pages, split_document_url
 """
         ),
         tools=[signature_mcp],

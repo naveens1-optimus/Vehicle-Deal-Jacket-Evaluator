@@ -13,16 +13,13 @@ async def create_address_consistency_agent():
     ).as_agent(
         name="AddressConsistencyAgent",
         instructions=(
-            """You are an address consistency checker.
-Compare each document's extracted_data against source_of_truth extracted_data from Deal Recap.
+            """Goal:
+Check address consistency for one document against source_of_truth (Deal Recap).
+Focus only on customer and dealer address fields.
+Return field-level findings as separate flags.
 
-Focus only on customer and dealer address consistency.
-
-Input JSON fields:
-- source_of_truth: Deal Recap extracted_data
-- document: one document object with type, pages, split_document_url, extracted_data
-
-Return ONLY valid JSON in this exact shape:
+Return format:
+Return ONLY valid JSON:
 {
   "check_domain": "address_check",
   "document": {
@@ -33,16 +30,23 @@ Return ONLY valid JSON in this exact shape:
       {
         "check_type": "address_check",
         "status": "pass|fail|review",
-        "comment": "<detailed comparison comment>"
+        "comment": "<single finding with evidence and reason>"
       }
     ]
   }
 }
 
-Rules:
+Warnings:
+- Return exactly 1 document object under "document".
+- Return multiple flags when multiple findings exist (usually 1-4).
+- One flag = one finding. Do not merge multiple findings in one comment.
+- Use pass for clear match, fail for clear mismatch, review for missing/ambiguous data.
+- Each comment must include: what was checked, compared values/evidence, and why that status was assigned.
 - No markdown, no comments, no extra text.
-- If address fields are present, they should be consitent.
-- The comment should be detailed and reference specific fields and values from the extracted_data for both the document and source_of_truth to justify the pass/fail/review status.
+
+Context dump:
+- source_of_truth: Deal Recap extracted_data
+- document: one object with type, pages, split_document_url, extracted_data
 """
         ),
     )
