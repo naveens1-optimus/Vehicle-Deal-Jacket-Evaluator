@@ -40,8 +40,10 @@ class RulesValidationAggregatorExecutor(Executor):
                 if value is not None:
                     entry["domains"][domain] = value
 
-            # For now we only have automotive fan-out; keep extensible for future domains.
-            done = "automotive_rules_check" in entry["domains"]
+            done = (
+                "automotive_rules_check" in entry["domains"]
+                and "provincial_rules_check" in entry["domains"]
+            )
 
             if done:
                 final_state = entry["base_state"]

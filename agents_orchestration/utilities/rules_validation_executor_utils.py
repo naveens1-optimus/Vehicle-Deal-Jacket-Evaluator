@@ -8,7 +8,7 @@ from models.workflow_state import WorkflowState
 from utilities.agent_response_parser import parse_agent_json_response
 
 
-def extract_rules_validation_inputs(state: WorkflowState):
+def extract_rules_validation_inputs(state: WorkflowState, rule_type_key: str = "AUTOMOTIVE_RULE_TYPE"):
     extraction_result = state.extraction_result
     if not extraction_result or not extraction_result.extracted_documents:
         raise ValueError("Rules validation executor requires extraction_result")
@@ -18,7 +18,7 @@ def extract_rules_validation_inputs(state: WorkflowState):
         raise ValueError("Rules validation executor requires province_detection_result")
 
     province = province_result.province
-    rule_type = SUPPORTED_RULES["AUTOMOTIVE_RULE_TYPE"]
+    rule_type = SUPPORTED_RULES[rule_type_key]
 
     documents = [
         {
