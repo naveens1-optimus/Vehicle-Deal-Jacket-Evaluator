@@ -63,3 +63,4 @@ class ConsistencyAggregatorExecutor(Executor):
         await self._cosmos_service.upsert_workflow_state(session_id, emit_state.dict())
         log.info("ConsistencyAggregatorExecutor completed | session_id=%s", session_id)
         await ctx.yield_output(emit_state)
+        await ctx.send_message(emit_state)

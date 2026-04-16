@@ -5,6 +5,7 @@ from models.document_classification import ClassifyAgentResult
 from models.split_agent_result import SplitAgentResult
 from models.extraction_result import ExtractionAgentResult
 from models.consistency_result import ConsistencyResult
+from models.province_detection_result import ProvinceDetectionResult
 
 class WorkflowState(BaseModel):
     session_id: Optional[str] = None
@@ -12,4 +13,5 @@ class WorkflowState(BaseModel):
     split_result: Optional[SplitAgentResult] = None
     extraction_result: Optional[ExtractionAgentResult] = None
     consistency_result: Optional[ConsistencyResult] = None
+    province_detection_result: Optional[ProvinceDetectionResult] = None
     # Add more agent results as needed
