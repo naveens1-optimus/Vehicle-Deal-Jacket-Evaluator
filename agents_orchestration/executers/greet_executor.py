@@ -20,7 +20,7 @@ class GreetExecutor(Executor):
                 "event": "greet_agent_running",
                 "data": f"GreetAgent processing greeting for prompt: {prompt[:100]}",
             })
-        log.info("GreetAgent.run() invoked | prompt=%s", prompt[:100])
+        log.debug("GreetAgent.run() invoked | prompt=%s", prompt[:100])
         try:
             result = await self._agent.run(prompt)
         except Exception as exc:

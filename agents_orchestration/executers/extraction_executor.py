@@ -47,16 +47,17 @@ class ExtractionExecutor(Executor):
             raise
 
         extraction_result = ExtractionAgentResult(extracted_documents=extracted_docs)
-        state.extraction_result = extraction_result
+        updated_state = state.model_copy(update={"extraction_result": extraction_result})
         session_id = state.session_id or self._workflow_id
 
         # Persist final state directly from extraction executor.
-        await self._cosmos_service.upsert_workflow_state(session_id, state.dict())
+        await self._cosmos_service.upsert_workflow_state(session_id, updated_state.dict())
 
         log.info("ExtractionExecutor completed extraction | workflow_id=%s extracted=%d", self._workflow_id, len(extracted_docs))
 
-        # Emit final workflow state as the terminal output.
-        await ctx.yield_output(state)
+        # Emit extraction state for streaming and forward to consistency executors.
+        await ctx.yield_output(updated_state)
+        await ctx.send_message(updated_state)
 
     async def _extract_in_batches(self, documents) -> list[ExtractedDocument]:
         """Run extraction in bounded batches to avoid overwhelming downstream services."""
@@ -68,7 +69,7 @@ class ExtractionExecutor(Executor):
             batch_number = (batch_start // self._batch_size) + 1
             total_batches = (total + self._batch_size - 1) // self._batch_size
 
-            log.info(
+            log.debug(
                 "ExtractionExecutor processing batch %d/%d | workflow_id=%s batch_size=%d",
                 batch_number,
                 total_batches,
@@ -94,7 +95,7 @@ class ExtractionExecutor(Executor):
         pages = document.pages
         url = document.split_document_url
 
-        log.info("ExtractionExecutor extracting document | type=%s pages=%s url=%s", doc_type, pages, url)
+        log.debug("ExtractionExecutor extracting document | workflow_id=%s type=%s pages=%s", self._workflow_id, doc_type, pages)
         
         agent_input = json.dumps({
             "url": url,
@@ -102,10 +103,10 @@ class ExtractionExecutor(Executor):
             "pages": pages
         })
 
-        log.info("ExtractionAgent.run() invoked | type=%s pages=%s", doc_type, pages)
+        log.debug("ExtractionAgent.run() invoked | workflow_id=%s type=%s pages=%s", self._workflow_id, doc_type, pages)
         try:
             result = await self._agent.run(agent_input)
-            log.info("ExtractionAgent.run() completed | type=%s", doc_type)
+            log.debug("ExtractionAgent.run() completed | workflow_id=%s type=%s", self._workflow_id, doc_type)
         except Exception as exc:
             log.exception("ExtractionAgent.run() failed | type=%s error=%s", doc_type, exc)
             raise
@@ -124,7 +125,7 @@ class ExtractionExecutor(Executor):
                 split_document_url=url,
                 extracted_data=result_json.get("extracted_data")
             )
-            log.info("ExtractionExecutor completed document extraction | type=%s", doc_type)
+            log.debug("ExtractionExecutor completed document extraction | workflow_id=%s type=%s", self._workflow_id, doc_type)
             return extracted_doc
         except Exception as exc:
             log.error("Failed to parse extraction agent output | type=%s error=%s raw=%s", doc_type, exc, raw)

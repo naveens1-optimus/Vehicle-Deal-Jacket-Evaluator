@@ -41,10 +41,10 @@ class SplitExecutor(Executor):
             })
 
         agent_input = json.dumps({"pdf_url": pdf_url, "documents": documents, "session_id": session_id})
-        log.info("SplitAgent.run() invoked | workflow_id=%s", self._workflow_id)
+        log.debug("SplitAgent.run() invoked | workflow_id=%s", self._workflow_id)
         try:
             result = await self._agent.run(agent_input)
-            log.info("SplitAgent.run() completed | workflow_id=%s", self._workflow_id)
+            log.debug("SplitAgent.run() completed | workflow_id=%s", self._workflow_id)
         except Exception as exc:
             log.exception("SplitAgent.run() failed | workflow_id=%s error=%s", self._workflow_id, exc)
             raise
@@ -68,7 +68,7 @@ class SplitExecutor(Executor):
         # Merge into existing WorkflowState and persist
         updated_state = state.model_copy(update={"split_result": split_result})
         await self._cosmos_service.upsert_workflow_state(session_id, updated_state.dict())
-        log.info("SplitExecutor saved state to Cosmos | workflow_id=%s", self._workflow_id)
+        log.info("SplitExecutor completed | workflow_id=%s split_documents=%d", self._workflow_id, len(split_result.documents))
 
         # Yield split result to the SSE stream, send full state to next node
         await ctx.yield_output(split_result)

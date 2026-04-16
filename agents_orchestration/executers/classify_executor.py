@@ -22,13 +22,13 @@ class ClassifyExecutor(Executor):
     async def process(self, classification_request: DocumentClassficationRequest, ctx: WorkflowContext[WorkflowState]):
         pdf_url = classification_request.pdf_url
         session_id = classification_request.session_id
-        log.info("ClassifyExecutor start | pdf_url=%s", pdf_url)
+        log.info("ClassifyExecutor start | workflow_id=%s session_id=%s", self._workflow_id, session_id)
         if self._q:
             await self._q.put({
                 "event": "classify_agent_running",
                 "data": f"ClassifyAgent processing document: {pdf_url}",
             })
-        log.info("ClassifyAgent.run() invoked | pdf_url=%s", pdf_url)
+        log.debug("ClassifyAgent.run() invoked | workflow_id=%s", self._workflow_id)
         try:
             result = await self._agent.run(pdf_url)
         except Exception as exc:
@@ -46,7 +46,7 @@ class ClassifyExecutor(Executor):
         # Update workflow state and save to Cosmos DB
         state = WorkflowState(session_id=session_id, classify_result=classify_result)
         await self._cosmos_service.upsert_workflow_state(session_id, state.dict())
-        log.info("ClassifyExecutor saved state to Cosmos | workflow_id=%s", self._workflow_id)
+        log.info("ClassifyExecutor completed | workflow_id=%s documents=%d", self._workflow_id, len(classify_result.documents))
         await ctx.yield_output(state)
         # Send full WorkflowState to the next executor in the workflow
         await ctx.send_message(state)

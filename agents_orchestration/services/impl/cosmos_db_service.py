@@ -20,15 +20,17 @@ class CosmosDBService(ICosmosDBService):
     async def upsert_workflow_state(self, session_id: str, state: dict):
         db = self._client.get_database_client(self._database_name)
         container = db.get_container_client(self._container_name)
-        item = {"id": session_id, **state}
+        normalized_session_id = session_id.strip()
+        item = {"id": normalized_session_id, **state}
         await container.upsert_item(item)
-        log.info("Upserted workflow state for session_id=%s", session_id)
+        log.debug("Upserted workflow state | session_id=%s", normalized_session_id)
 
     async def get_workflow_state(self, session_id: str) -> WorkflowState | None:
         db = self._client.get_database_client(self._database_name)
         container = db.get_container_client(self._container_name)
         try:
-            item = await container.read_item(item=session_id, partition_key=session_id)
+            normalized_session_id = session_id.strip()
+            item = await container.read_item(item=normalized_session_id, partition_key=normalized_session_id)
             return WorkflowState(**item)
         except Exception as exc:
             log.warning("Workflow state not found for session_id=%s: %s", session_id, exc)

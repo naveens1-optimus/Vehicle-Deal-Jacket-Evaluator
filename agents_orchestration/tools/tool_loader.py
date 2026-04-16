@@ -14,7 +14,7 @@ async def connect_tool(stack: AsyncExitStack, tool_class, agent_name: str, *args
     Returns: The result of executing the tool
     """,
     mcp_url = settings.mcp_server_connection_settings.mcp_server_url
-    log.info("Connecting %s to MCP (Streamable HTTP) at %s%s", agent_name, mcp_url)
+    log.info("Connecting MCP tool | agent_name=%s url=%s", agent_name, mcp_url)
     try:
         tool_instance = await stack.enter_async_context(
             tool_class(
@@ -27,6 +27,6 @@ async def connect_tool(stack: AsyncExitStack, tool_class, agent_name: str, *args
     except Exception as exc:
         log.exception("Failed to connect %s MCP tool: %s", agent_name, exc)
         raise
-    log.info("%s MCP tool connected (Streamable HTTP)", agent_name)
+    log.info("MCP tool connected | agent_name=%s", agent_name)
     # Execute the tool with provided arguments
     return  tool_instance
