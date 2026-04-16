@@ -43,8 +43,9 @@ class ProvinceDetectionExecutor(Executor):
         session_id = state.session_id or self._workflow_id
         await self._cosmos_service.upsert_workflow_state(session_id, updated_state.dict())
         log.info(
-            "ProvinceDetectionExecutor completed | workflow_id=%s province=%s confidence=%.3f",
+            "ProvinceDetectionExecutor completed | workflow_id=%s country=%s province=%s confidence=%.3f",
             self._workflow_id,
+            province_result.country,
             province_result.province,
             province_result.confidence,
         )
