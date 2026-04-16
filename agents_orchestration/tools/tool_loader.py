@@ -14,6 +14,7 @@ async def connect_tool(stack: AsyncExitStack, tool_class, agent_name: str, *args
     Returns: The result of executing the tool
     """,
     mcp_url = settings.mcp_server_connection_settings.mcp_server_url
+    request_timeout_seconds = settings.mcp_server_connection_settings.request_timeout_seconds
     log.info("Connecting MCP tool | agent_name=%s url=%s", agent_name, mcp_url)
     try:
         tool_instance = await stack.enter_async_context(
@@ -22,6 +23,7 @@ async def connect_tool(stack: AsyncExitStack, tool_class, agent_name: str, *args
                 url=mcp_url,
                 http_path=mcp_url,
                 protocol="streamable-http",
+                request_timeout=request_timeout_seconds,
             )
         )
     except Exception as exc:

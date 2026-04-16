@@ -50,3 +50,4 @@ class ProvinceDetectionExecutor(Executor):
             province_result.confidence,
         )
         await ctx.yield_output(updated_state)
+        await ctx.send_message(updated_state)

@@ -11,6 +11,7 @@ class CosmosSettings:
 class MCPServerConnectionSettings:
     mcp_server_url: str
     mcp_server_api_key: str = None
+    request_timeout_seconds: int = 300
 
 @dataclass(frozen=True)
 class AzureOpenAISettings:

@@ -1,6 +1,7 @@
 MCP_SERVER_ENV_NAMES = {
     "url": "MCP_SERVER_URL",
     "api_key": "MCP_SERVER_API_KEY",
+    "request_timeout_seconds": "MCP_SERVER_REQUEST_TIMEOUT_SECONDS",
 }
 
 COSMOS_ENV_NAMES = {

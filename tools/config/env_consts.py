@@ -12,6 +12,8 @@ MISTRAL_OCR_ENV_NAMES = {
 	"max_pages": "MISTRAL_OCR_MAX_PAGES",
 	"max_mb": "MISTRAL_OCR_MAX_MB",
 	"timeout_seconds": "MISTRAL_OCR_TIMEOUT_SECONDS",
+    "retry_attempts": "MISTRAL_OCR_RETRY_ATTEMPTS",
+    "retry_base_delay_seconds": "MISTRAL_OCR_RETRY_BASE_DELAY_SECONDS",
 	"endpoint": "MISTRAL_OCR_ENDPOINT",
 	"api_key": "MISTRAL_OCR_API_KEY",
 }

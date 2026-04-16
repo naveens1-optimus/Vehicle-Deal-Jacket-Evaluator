@@ -7,6 +7,8 @@ class MistralOCRSettings:
     max_pages: int
     max_mb: float
     timeout_seconds: int
+    retry_attempts: int
+    retry_base_delay_seconds: float
     endpoint: str
     api_key: str
 

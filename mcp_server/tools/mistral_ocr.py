@@ -15,7 +15,7 @@ def mistral_ocr_extract(url: str, mode: str = "structured") -> str:
     response = call_function_app_endpoint(
         path_name="ocr_extract",
         method="POST",
-        timeout=120,
+        timeout=300,
         body_json={"url": url, "mode": mode}
     )
 

@@ -19,6 +19,8 @@ def load_settings() -> FunctionAppSettings:
 			max_pages=int(get_env(MISTRAL_OCR_ENV_NAMES["max_pages"], 20)),
 			max_mb=float(get_env(MISTRAL_OCR_ENV_NAMES["max_mb"], 4)),
 			timeout_seconds=int(get_env(MISTRAL_OCR_ENV_NAMES["timeout_seconds"], 60)),
+			retry_attempts=int(get_env(MISTRAL_OCR_ENV_NAMES["retry_attempts"], 3)),
+			retry_base_delay_seconds=float(get_env(MISTRAL_OCR_ENV_NAMES["retry_base_delay_seconds"], 2.0)),
 			endpoint=get_required_env(MISTRAL_OCR_ENV_NAMES["endpoint"]),
 			api_key=get_required_env(MISTRAL_OCR_ENV_NAMES["api_key"]),
 		),

@@ -8,6 +8,7 @@ def load_settings() -> OrchestrationSettings:
     return OrchestrationSettings(
         mcp_server_connection_settings=MCPServerConnectionSettings(
             mcp_server_url=get_required_env(MCP_SERVER_ENV_NAMES["url"]),
+            request_timeout_seconds=get_positive_int_env(MCP_SERVER_ENV_NAMES["request_timeout_seconds"], 300),
         ),
         cosmos_settings=CosmosSettings(
             endpoint=get_required_env(COSMOS_ENV_NAMES["endpoint"]),
