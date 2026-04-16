@@ -43,6 +43,7 @@ class RulesValidationAggregatorExecutor(Executor):
             done = (
                 "automotive_rules_check" in entry["domains"]
                 and "provincial_rules_check" in entry["domains"]
+                and "federal_rules_check" in entry["domains"]
             )
 
             if done:
