@@ -19,6 +19,12 @@ class AzureOpenAISettings:
     endpoint: str
     deployment: str
 
+
+@dataclass(frozen=True)
+class AzureBlobStorageSettings:
+    connection_string: str
+    deal_jacket_container_name: str
+
 @dataclass(frozen=True)
 class ExtractionSettings:
     batch_size: int
@@ -28,4 +34,5 @@ class OrchestrationSettings:
     mcp_server_connection_settings: MCPServerConnectionSettings
     cosmos_settings: CosmosSettings
     azure_openai_settings: AzureOpenAISettings
+    azure_blob_storage_settings: AzureBlobStorageSettings
     extraction_settings: ExtractionSettings

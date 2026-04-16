@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from DI.container import register_services
 from controllers.greet_controller import  greet_router
 from controllers.document_processing_controller import document_processing_router
+from controllers.blob_sas_controller import blob_sas_router
 from config.logging_config import configure_logging
 from config.settings import settings
 
@@ -30,6 +31,7 @@ log.info("Agents orchestration services initialized")
 # Register the greet SSE route
 app.include_router(greet_router)
 app.include_router(document_processing_router)
+app.include_router(blob_sas_router)
 
 @app.get("/health")
 def health() -> dict[str, str]:

@@ -1,6 +1,6 @@
 import threading
 from azure.storage.blob.aio import BlobServiceClient, ContainerClient
-from azure.storage.blob import generate_blob_sas, BlobSasPermissions
+from azure.storage.blob import ContentSettings, generate_blob_sas, BlobSasPermissions
 from datetime import datetime, timedelta
 from ..interfaces.blob_service import IBlobService
 from config.settings import settings
@@ -28,5 +28,14 @@ class BlobService(IBlobService):
 
     async def upload_blob(self, container_name: str, blob_name: str, data: bytes, overwrite: bool = True) -> str:
         container_client: ContainerClient = self._client.get_container_client(container_name)
-        await container_client.upload_blob(name=blob_name, data=data, overwrite=overwrite)
+        
+        await container_client.upload_blob(
+            name=blob_name,
+            data=data,
+            overwrite=overwrite,
+            content_settings=ContentSettings(
+                content_type="application/pdf",
+                content_disposition='inline',
+            ))
+        
         return f"https://{self._client.account_name}.blob.core.windows.net/{container_name}/{blob_name}"

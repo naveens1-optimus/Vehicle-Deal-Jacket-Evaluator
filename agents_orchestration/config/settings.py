@@ -1,6 +1,19 @@
-from config.env_consts import MCP_SERVER_ENV_NAMES, COSMOS_ENV_NAMES, AZURE_OPENAI_ENV_NAMES, EXTRACTION_ENV_NAMES
+from config.env_consts import (
+    MCP_SERVER_ENV_NAMES,
+    COSMOS_ENV_NAMES,
+    AZURE_OPENAI_ENV_NAMES,
+    BLOB_STORAGE_ENV_NAMES,
+    EXTRACTION_ENV_NAMES,
+)
 from config.env_helpers import get_required_env, get_positive_int_env, load_local_env
-from config.models import OrchestrationSettings, MCPServerConnectionSettings, CosmosSettings, AzureOpenAISettings, ExtractionSettings
+from config.models import (
+    OrchestrationSettings,
+    MCPServerConnectionSettings,
+    CosmosSettings,
+    AzureOpenAISettings,
+    AzureBlobStorageSettings,
+    ExtractionSettings,
+)
 
 load_local_env()
 
@@ -20,6 +33,10 @@ def load_settings() -> OrchestrationSettings:
             api_key=get_required_env(AZURE_OPENAI_ENV_NAMES["api_key"]),
             endpoint=get_required_env(AZURE_OPENAI_ENV_NAMES["endpoint"]),
             deployment=get_required_env(AZURE_OPENAI_ENV_NAMES["deployment"]),
+        ),
+        azure_blob_storage_settings=AzureBlobStorageSettings(
+            connection_string=get_required_env(BLOB_STORAGE_ENV_NAMES["connection_string"]),
+            deal_jacket_container_name=get_required_env(BLOB_STORAGE_ENV_NAMES["deal_jacket_container_name"]),
         ),
         extraction_settings=ExtractionSettings(
             batch_size=get_positive_int_env(EXTRACTION_ENV_NAMES["batch_size"], 5),

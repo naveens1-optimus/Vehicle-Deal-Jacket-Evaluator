@@ -17,6 +17,11 @@ AZURE_OPENAI_ENV_NAMES = {
     "deployment": "AZURE_OPENAI_DEPLOYMENT",
 }
 
+BLOB_STORAGE_ENV_NAMES = {
+    "connection_string": "BLOB_STORAGE_CONNECTION_STRING",
+    "deal_jacket_container_name": "BLOB_STORAGE_DEAL_JACKET_CONTAINER_NAME",
+}
+
 EXTRACTION_ENV_NAMES = {
     "batch_size": "EXTRACTION_BATCH_SIZE",
 }

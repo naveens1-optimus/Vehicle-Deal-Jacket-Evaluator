@@ -2,9 +2,12 @@ fastapi
 uvicorn[standard]
 # Cosmos DB
 azure-cosmos>=4.5.1
+azure-storage-blob>=12.24.0
 # Microsoft Agent Framework
 agent-framework-azure-ai==1.0.0rc3
 agent-framework-core==1.0.0rc3
 # HTTP client
 httpx
 openai
+json-repair
+python-multipart

@@ -2,6 +2,8 @@ import json
 import re
 from typing import Any
 
+from json_repair import repair_json
+
 
 def parse_agent_json_response(raw: str) -> Any:
     if not raw or not raw.strip():
@@ -13,17 +15,19 @@ def parse_agent_json_response(raw: str) -> Any:
     if extracted and extracted != candidates[0]:
         candidates.append(extracted)
 
-    for candidate in list(candidates):
-        repaired = _repair_common_json_issues(candidate)
-        if repaired != candidate:
-            candidates.append(repaired)
-
     last_error: Exception | None = None
     for candidate in candidates:
         try:
             return json.loads(candidate)
         except json.JSONDecodeError as exc:
             last_error = exc
+
+        try:
+            repaired = repair_json(candidate, return_objects=True)
+            if isinstance(repaired, (dict, list)):
+                return repaired
+        except Exception:
+            pass
 
     raise last_error or RuntimeError("Failed to parse agent JSON response")
 
@@ -54,10 +58,3 @@ def _extract_outer_json(text: str) -> str:
 
     return text[start:end + 1]
 
-
-def _repair_common_json_issues(text: str) -> str:
-    repaired = text
-    repaired = re.sub(r"^\s*//.*$", "", repaired, flags=re.MULTILINE)
-    repaired = re.sub(r"(?m)([^:\\])//.*$", r"\1", repaired)
-    repaired = re.sub(r",\s*([}\]])", r"\1", repaired)
-    return repaired.strip()
