@@ -1,5 +1,4 @@
 import azure.functions as func
-from fastapi import HTTPException
 from config.settings import settings
 from di.container import register_services
 from di.container import container
@@ -7,6 +6,7 @@ from services.interfaces.ai_search_service import IAISearchService
 from services.interfaces.mistral_ocr_service import IMistralOCRService
 from services.interfaces.blob_service import IBlobService
 from utilities.pdf_split_utils import split_and_upload_pdf
+from urllib.parse import unquote
 import json
 import logging
 import traceback
