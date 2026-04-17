@@ -116,3 +116,98 @@ async def get_raw_rules(req: func.HttpRequest) -> func.HttpResponse:
             status_code=500,
             mimetype="application/json",
         )
+    
+
+# endpoint for custom web api skill in azure cognitive search
+@app.route(route="url_extractor", methods=["POST"])
+def url_extractor(req: func.HttpRequest) -> func.HttpResponse:
+   
+    try:
+        # Parse request body
+        req_body = req.get_json()
+ 
+        if not req_body:
+            return func.HttpResponse(
+                json.dumps({"error": "Request body is required"}),
+                status_code=400,
+                mimetype="application/json"
+            )
+ 
+        values = req_body.get("values", [])
+ 
+        if not values:
+            return func.HttpResponse(
+                json.dumps({"error": "Values array is required"}),
+                status_code=400,
+                mimetype="application/json"
+            )
+ 
+        output_values = []
+ 
+        # 🔁 Process each record
+        for value in values:
+            record_id = value.get("recordId")
+            data = value.get("data", {})
+            url = data.get("url", "")
+ 
+            if not url:
+                output_values.append({
+                    "recordId": record_id,
+                    "data": {},
+                    "errors": [{"message": "URL is missing"}],
+                    "warnings": None
+                })
+                continue
+ 
+            try:
+                # 🔥 STEP 1: Decode URL (%20 → space)
+                decoded_url = unquote(url)
+ 
+                # 🔥 STEP 2: Split path
+                parts = decoded_url.split("/")
+ 
+                # 🔥 STEP 3: Extract rule_type and province
+                rule_type = ""
+                province = ""
+ 
+                if len(parts) >= 3:
+                    rule_type = parts[-3].strip()
+ 
+                if len(parts) >= 2:
+                    province_full = parts[-2].strip()
+                    province = province_full.split("-")[0].strip()
+ 
+                # ✅ Final output
+                output_values.append({
+                    "recordId": record_id,
+                    "data": {
+                        "rule_type": rule_type,
+                        "province": province
+                    },
+                    "errors": None,
+                    "warnings": None
+                })
+ 
+            except Exception as e:
+                output_values.append({
+                    "recordId": record_id,
+                    "data": {},
+                    "errors": [{"message": f"Processing error: {str(e)}"}],
+                    "warnings": None
+                })
+ 
+        # 🔥 FINAL RESPONSE (MANDATORY FORMAT)
+        response = {"values": output_values}
+ 
+        return func.HttpResponse(
+            json.dumps(response),
+            status_code=200,
+            mimetype="application/json"
+        )
+ 
+    except Exception as e:
+        return func.HttpResponse(
+            json.dumps({"error": f"Internal server error: {str(e)}"}),
+            status_code=500,
+            mimetype="application/json"
+        )
