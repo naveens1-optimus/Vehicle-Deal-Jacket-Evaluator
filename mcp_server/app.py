@@ -1,5 +1,7 @@
 import os
+import logging
 
+from config.logging_config import configure_logging
 from config.settings import settings
 from fastmcp import FastMCP
 from fastmcp.server.http import create_streamable_http_app
@@ -10,7 +12,8 @@ from tools.get_raw_rules import get_raw_rules
 from tools.mistral_ocr import mistral_ocr_extract
 from tools.pdf_split import pdf_split
 
-
+configure_logging()
+log = logging.getLogger("kaizen.mcp_server")
 
 # Fast MCP server.
 mcp = FastMCP("kaizen-mcp-server")
@@ -19,6 +22,8 @@ mcp = FastMCP("kaizen-mcp-server")
 
 # Force configuration loading during server startup.
 _ = settings
+
+log.info("MCP Server initializing")
 
 mcp.tool()(health)
 mcp.tool()(mistral_ocr_extract)

@@ -5,4 +5,6 @@ azure-search-documents
 azure-storage-blob
 httpx
 aiohttp
+# Logging
+azure-monitor-opentelemetry
 

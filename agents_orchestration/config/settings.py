@@ -4,8 +4,9 @@ from config.env_consts import (
     AZURE_OPENAI_ENV_NAMES,
     BLOB_STORAGE_ENV_NAMES,
     EXTRACTION_ENV_NAMES,
+    LOGGING_ENV_NAMES,
 )
-from config.env_helpers import get_required_env, get_positive_int_env, load_local_env
+from config.env_helpers import get_env, get_required_env, get_positive_int_env, load_local_env
 from config.models import (
     OrchestrationSettings,
     MCPServerConnectionSettings,
@@ -13,6 +14,7 @@ from config.models import (
     AzureOpenAISettings,
     AzureBlobStorageSettings,
     ExtractionSettings,
+    LoggingSettings,
 )
 
 load_local_env()
@@ -40,7 +42,12 @@ def load_settings() -> OrchestrationSettings:
         ),
         extraction_settings=ExtractionSettings(
             batch_size=get_positive_int_env(EXTRACTION_ENV_NAMES["batch_size"], 5),
-        )
+        ),
+        logging_settings=LoggingSettings(
+            applicationinsights_connection_string=get_env(
+                LOGGING_ENV_NAMES["applicationinsights_connection_string"]
+            ),
+        ),
     )
 
 settings = load_settings()

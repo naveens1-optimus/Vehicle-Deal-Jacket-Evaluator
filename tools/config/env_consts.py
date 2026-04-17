@@ -23,3 +23,7 @@ AZURE_AI_SEARCH_ENV_NAMES = {
     "index_name": "AZURE_AI_SEARCH_INDEX_NAME",
     "api_key": "AZURE_AI_SEARCH_API_KEY",
 }
+
+LOGGING_ENV_NAMES = {
+    "applicationinsights_connection_string": "APPLICATIONINSIGHTS_CONNECTION_STRING",
+}

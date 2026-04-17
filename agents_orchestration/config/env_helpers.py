@@ -23,3 +23,9 @@ def get_positive_int_env(var_name: str, default: int) -> int:
         return parsed
     except ValueError:
         return default
+    
+def get_env(var_name: str) -> str | None:
+    value = os.getenv(var_name)
+    if value is None or not value.strip():
+        return None
+    return value.strip()

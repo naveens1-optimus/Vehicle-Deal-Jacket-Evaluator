@@ -3,6 +3,7 @@ import logging
 import logging.config
 from datetime import datetime, timezone
 
+from config.settings import settings
 
 APP_LOG_LEVEL = "INFO"
 ROOT_LOG_LEVEL = "WARNING"
@@ -86,3 +87,13 @@ def configure_logging() -> None:
             },
         }
     )
+
+    connection_string = settings.logging_settings.applicationinsights_connection_string
+    if connection_string:
+        try:
+            from azure.monitor.opentelemetry import configure_azure_monitor
+
+            configure_azure_monitor(connection_string=connection_string)
+            logging.getLogger("kaizen.logging").info("Application Insights configured successfully")
+        except Exception:
+            logging.getLogger("kaizen.logging").exception("Failed to configure Application Insights")

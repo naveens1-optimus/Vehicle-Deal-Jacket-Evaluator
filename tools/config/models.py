@@ -31,8 +31,14 @@ class AzureBlobStorageSettings:
 
 
 @dataclass(frozen=True)
+class LoggingSettings:
+    applicationinsights_connection_string: str | None = None
+
+
+@dataclass(frozen=True)
 class FunctionAppSettings:
     health_endpoint_settings: HealthEndpointSettings
     azure_blob_storage_settings: AzureBlobStorageSettings
     mistral_ocr: 'MistralOCRSettings'
     azure_ai_search_settings: 'AzureAISearchSettings'
+    logging_settings: 'LoggingSettings'

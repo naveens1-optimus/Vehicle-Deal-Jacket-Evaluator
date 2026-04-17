@@ -1,7 +1,7 @@
 
-from config.env_consts import AZURE_AI_SEARCH_ENV_NAMES, FUNCTION_APP_ENV_NAMES, BLOB_STORAGE_ENV_NAMES, MISTRAL_OCR_ENV_NAMES
+from config.env_consts import AZURE_AI_SEARCH_ENV_NAMES, FUNCTION_APP_ENV_NAMES, BLOB_STORAGE_ENV_NAMES, MISTRAL_OCR_ENV_NAMES, LOGGING_ENV_NAMES
 from config.env_helpers import get_env,get_required_env
-from config.models import FunctionAppSettings, HealthEndpointSettings, AzureBlobStorageSettings, MistralOCRSettings, AzureAISearchSettings
+from config.models import FunctionAppSettings, HealthEndpointSettings, AzureBlobStorageSettings, MistralOCRSettings, AzureAISearchSettings, LoggingSettings
 
 
 def load_settings() -> FunctionAppSettings:
@@ -28,6 +28,11 @@ def load_settings() -> FunctionAppSettings:
 			endpoint=get_required_env(AZURE_AI_SEARCH_ENV_NAMES["endpoint"]),
 			index_name=get_required_env(AZURE_AI_SEARCH_ENV_NAMES["index_name"]),
 			api_key=get_required_env(AZURE_AI_SEARCH_ENV_NAMES["api_key"]),
+		),
+		logging_settings=LoggingSettings(
+			applicationinsights_connection_string=get_required_env(
+				LOGGING_ENV_NAMES["applicationinsights_connection_string"]
+			),
 		),
 	)
 

@@ -29,6 +29,11 @@ class AzureBlobStorageSettings:
 class ExtractionSettings:
     batch_size: int
 
+
+@dataclass(frozen=True)
+class LoggingSettings:
+    applicationinsights_connection_string: str | None = None
+
 @dataclass(frozen=True)
 class OrchestrationSettings:
     mcp_server_connection_settings: MCPServerConnectionSettings
@@ -36,3 +41,4 @@ class OrchestrationSettings:
     azure_openai_settings: AzureOpenAISettings
     azure_blob_storage_settings: AzureBlobStorageSettings
     extraction_settings: ExtractionSettings
+    logging_settings: LoggingSettings

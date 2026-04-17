@@ -1,4 +1,10 @@
 import azure.functions as func
+import json
+import logging
+import traceback
+from urllib.parse import unquote
+
+from config.logging_config import configure_logging
 from config.settings import settings
 from di.container import register_services
 from di.container import container
@@ -6,16 +12,14 @@ from services.interfaces.ai_search_service import IAISearchService
 from services.interfaces.mistral_ocr_service import IMistralOCRService
 from services.interfaces.blob_service import IBlobService
 from utilities.pdf_split_utils import split_and_upload_pdf
-from urllib.parse import unquote
-import json
-import logging
-import traceback
 
+configure_logging()
 log = logging.getLogger("kaizen.function_app")
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 _ = settings
 register_services()
+log.info("Function app initialized")
 
 @app.route(route=settings.health_endpoint_settings.route)
 def health(req: func.HttpRequest) -> func.HttpResponse:

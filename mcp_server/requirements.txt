@@ -1,3 +1,5 @@
 fastmcp
 python-dotenv
 httpx
+# Logging
+azure-monitor-opentelemetry

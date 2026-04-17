@@ -25,3 +25,7 @@ BLOB_STORAGE_ENV_NAMES = {
 EXTRACTION_ENV_NAMES = {
     "batch_size": "EXTRACTION_BATCH_SIZE",
 }
+
+LOGGING_ENV_NAMES = {
+    "applicationinsights_connection_string": "APPLICATIONINSIGHTS_CONNECTION_STRING",
+}
