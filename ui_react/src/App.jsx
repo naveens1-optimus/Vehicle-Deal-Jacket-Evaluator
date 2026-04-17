@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-const API_BASE_URL = "http://localhost:8090";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8090";
 
 const INITIAL_WORKFLOW_STATE = {
   session_id: null,
