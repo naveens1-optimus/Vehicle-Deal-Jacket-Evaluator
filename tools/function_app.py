@@ -13,7 +13,7 @@ import traceback
 
 log = logging.getLogger("kaizen.function_app")
 
-app = func.FunctionApp(http_auth_level=func.AuthLevel.FUNCTION)
+app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 _ = settings
 register_services()
 
